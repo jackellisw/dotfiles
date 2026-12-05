@@ -1,0 +1,24 @@
+-- Extra Neovim themes for the theme switcher (<leader>th or :Theme).
+--
+-- Every Omarchy theme is found on its own, both the stock ones and the ones
+-- in ~/.config/omarchy/themes. Add anything else below. Each entry needs:
+--   name         what the picker shows
+--   colorscheme  the name you'd pass to :colorscheme
+--   plugin       a lazy.nvim spec for the plugin that provides it (optional
+--                if the colorscheme ships with Neovim, e.g. "habamax")
+--   background   "dark" (default) or "light"
+--   setup        optional function run before the colorscheme is applied
+--
+-- Save the file and restart Neovim (lazy.nvim installs new plugins on start).
+return {
+  -- { name = "Dracula", plugin = { "Mofiqul/dracula.nvim" }, colorscheme = "dracula" },
+  -- { name = "Catppuccin Frappe", plugin = { "catppuccin/nvim", name = "catppuccin" }, colorscheme = "catppuccin-frappe" },
+  -- {
+  --   name = "Gruvbox Material",
+  --   plugin = { "sainnhe/gruvbox-material" },
+  --   colorscheme = "gruvbox-material",
+  --   setup = function() vim.g.gruvbox_material_background = "hard" end,
+  -- },
+  -- { name = "Habamax (built-in)", colorscheme = "habamax" },
+  -- { name = "Tokyo Night Day", plugin = { "folke/tokyonight.nvim" }, colorscheme = "tokyonight-day", background = "light" },
+}

@@ -1,0 +1,89 @@
+// LazyVim-style leader (space) bindings for Zed's vim mode.
+// Action names verified against Zed 1.31.0.
+[
+  {
+    // Normal + visual mode in any editor
+    "context": "VimControl && !menu",
+    "bindings": {
+      // --- Find (telescope equivalents) ---
+      "space space": "file_finder::Toggle", // find files
+      "space /": "text_finder::Toggle", // live grep across the project, with preview
+      "space ,": "tab_switcher::ToggleAll", // open buffers
+      "space :": "command_palette::Toggle",
+
+      "space f f": "file_finder::Toggle",
+      "space f b": "tab_switcher::ToggleAll",
+      "space f p": "projects::OpenRecent",
+
+      // --- Search ---
+      "space s g": "text_finder::Toggle", // grep project
+      "space s b": "buffer_search::Deploy", // search current file
+      "space s s": "outline::Toggle", // symbols in current file
+      "space s shift-s": "project_symbols::Toggle", // symbols in project
+      "space s d": "diagnostics::Deploy",
+      "space s r": ["pane::DeploySearch", { "replace_enabled": true }], // search + replace
+      "space s shift-r": "workspace::ReopenLastPicker", // resume last picker
+
+      // --- Explorer ---
+      "space e": "project_panel::ToggleFocus",
+      "space shift-e": "pane::RevealInProjectPanel", // locate current file in tree
+
+      // --- Buffers ---
+      "shift-h": "pane::ActivatePreviousItem",
+      "shift-l": "pane::ActivateNextItem",
+      "space b b": "pane::AlternateFile",
+      "space b d": "pane::CloseActiveItem",
+      "space b o": "pane::CloseOtherItems",
+
+      // --- Windows ---
+      "ctrl-h": "workspace::ActivatePaneLeft",
+      "ctrl-j": "workspace::ActivatePaneDown",
+      "ctrl-k": "workspace::ActivatePaneUp",
+      "ctrl-l": "workspace::ActivatePaneRight",
+      "space -": "pane::SplitDown",
+      "space |": "pane::SplitRight",
+
+      // --- Code ---
+      "space c a": "editor::ToggleCodeActions",
+      "space c r": "editor::Rename",
+      "space c f": "editor::Format",
+      "space x x": "diagnostics::Deploy",
+
+      // --- Git (reviewing what the agents changed) ---
+      "space g g": "git_panel::ToggleFocus",
+      "space g d": "git::Diff", // all working changes in one multibuffer
+      "space g b": "git::Blame",
+      "space g h": "editor::ToggleSelectedDiffHunks" // inline diff for hunk under cursor
+    }
+  },
+  {
+    // Same finders when no file is open, so space works from a blank window
+    "context": "EmptyPane || SharedScreen",
+    "bindings": {
+      "space space": "file_finder::Toggle",
+      "space /": "text_finder::Toggle",
+      "space ,": "tab_switcher::ToggleAll",
+      "space e": "project_panel::ToggleFocus",
+      "space f p": "projects::OpenRecent",
+      "space g g": "git_panel::ToggleFocus"
+    }
+  },
+  {
+    // From the file tree: jump straight into a finder, or back to the editor
+    "context": "ProjectPanel && not_editing",
+    "bindings": {
+      "space space": "file_finder::Toggle",
+      "space /": "text_finder::Toggle",
+      "space e": "project_panel::ToggleFocus",
+      "ctrl-l": "workspace::ActivatePaneRight"
+    }
+  },
+  {
+    // Move through picker results without leaving the home row
+    "context": "Picker > Editor",
+    "bindings": {
+      "ctrl-j": "menu::SelectNext",
+      "ctrl-k": "menu::SelectPrevious"
+    }
+  }
+]

@@ -1,0 +1,1623 @@
+/*
+ * Inkdrop for Obsidian
+ *
+ * Reproduces the Inkdrop v6 default-light / default-dark look. Colors are the
+ * resolved values of Inkdrop's own design tokens (github.com/inkdropapp/css,
+ * MIT), sizes are measured from Inkdrop's documentation screenshots.
+ *
+ * Layout: the left sidebar holds two columns, the file explorer ("notebooks")
+ * and a Bases list view ("note list"). Any tab group in the left sidebar that
+ * shows a .base file becomes the note-list column.
+ */
+
+/* ───────────────────────── 1. Tokens ───────────────────────── */
+
+body {
+  --ink-font-ui: "Inter", "Inter Variable", "Adwaita Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", "Lato",
+    "Helvetica Neue", Arial, Helvetica, sans-serif;
+  --ink-font-mono: "JetBrains Mono", "JetBrainsMono Nerd Font", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  --ink-sidebar-width: 200px;
+  --ink-header-height: 44px;
+  --ink-row-height: 30px;
+  --ink-editor-font-size: 14px;
+
+  --font-interface-theme: var(--ink-font-ui);
+  --font-text-theme: var(--ink-font-ui);
+  --font-monospace-theme: var(--ink-font-mono);
+
+  --font-ui-smaller: 11px;
+  --font-ui-small: 13px;
+  --font-ui-medium: 14px;
+  --font-ui-large: 16px;
+  --font-weight: 400;
+  --bold-weight: 600;
+  --font-semibold: 600;
+
+  --radius-s: 4px;
+  --radius-m: 8px;
+  --radius-l: 12px;
+  --radius-xl: 16px;
+
+  --icon-stroke: 1.5px;
+  --icon-opacity: 1;
+  --icon-opacity-hover: 1;
+  --icon-opacity-active: 1;
+
+  --scrollbar-thumb-bg: var(--ink-scrollbar-thumb);
+  --scrollbar-active-thumb-bg: var(--ink-scrollbar-thumb);
+  --scrollbar-bg: transparent;
+
+  --divider-width: 1px;
+  --divider-color: var(--ink-border);
+  --tab-outline-width: 0px;
+
+  --file-margins: 0;
+  --inline-title-font: var(--ink-font-ui);
+  --inline-title-size: 21px;
+  --inline-title-weight: 500;
+  --inline-title-line-height: 1.3;
+  --inline-title-color: var(--ink-text);
+
+  --line-height-normal: 1.5;
+  --line-height-tight: 1.25;
+
+  --h1-size: 2em;
+  --h2-size: 1.5em;
+  --h3-size: 1.25em;
+  --h4-size: 1em;
+  --h5-size: 0.875em;
+  --h6-size: 0.85em;
+  --h1-weight: 600;
+  --h2-weight: 600;
+  --h3-weight: 600;
+  --h4-weight: 600;
+  --h5-weight: 600;
+  --h6-weight: 600;
+  --h1-line-height: 1.25;
+  --h2-line-height: 1.25;
+  --h3-line-height: 1.25;
+  --h4-line-height: 1.25;
+  --h5-line-height: 1.25;
+  --h6-line-height: 1.25;
+  --h6-color: var(--ink-text-muted);
+
+  --link-decoration: none;
+  --link-decoration-hover: underline;
+  --link-external-decoration: none;
+  --link-external-decoration-hover: underline;
+  --link-color: var(--ink-link);
+  --link-color-hover: var(--ink-link-hover);
+  --link-external-color: var(--ink-link);
+  --link-external-color-hover: var(--ink-link-hover);
+  --link-unresolved-color: var(--ink-link);
+
+  --code-size: 85%;
+  --code-radius: 6px;
+  --code-background: var(--ink-codeblock-bg);
+  --code-normal: var(--ink-editor-fg);
+  --code-comment: var(--ink-syntax-comment);
+  --code-function: var(--ink-syntax-function);
+  --code-important: var(--ink-syntax-definition);
+  --code-keyword: var(--ink-syntax-keyword);
+  --code-operator: var(--ink-syntax-keyword);
+  --code-property: var(--ink-editor-fg);
+  --code-punctuation: var(--ink-syntax-literal);
+  --code-string: var(--ink-syntax-string);
+  --code-tag: var(--ink-syntax-literal);
+  --code-value: var(--ink-syntax-literal);
+
+  --blockquote-border-thickness: 0.25em;
+  --blockquote-border-color: var(--ink-solid-border);
+  --blockquote-color: var(--ink-text-muted);
+  --blockquote-font-style: normal;
+
+  --hr-color: var(--ink-solid-border);
+  --hr-thickness: 4px;
+
+  --table-border-color: var(--ink-solid-border);
+  --table-header-border-color: var(--ink-solid-border);
+  --table-header-weight: 600;
+  --table-header-background: var(--ink-table-head-bg);
+  --table-header-background-hover: var(--ink-table-head-bg);
+  --table-row-alt-background: var(--ink-table-stripe-bg);
+
+  --tag-size: 11px;
+  --tag-weight: 600;
+  --tag-color: var(--ink-tag-text);
+  --tag-color-hover: var(--ink-tag-text);
+  --tag-background: var(--ink-tag-bg);
+  --tag-background-hover: var(--ink-tag-bg-hover);
+  --tag-border-color: var(--ink-tag-border);
+  --tag-border-color-hover: var(--ink-tag-border);
+  --tag-border-width: 1px;
+  --tag-padding-x: 6px;
+  --tag-padding-y: 0px;
+  --tag-radius: 999px;
+  --tag-decoration: none;
+  --tag-decoration-hover: none;
+
+  --nav-item-size: 14px;
+  --nav-item-weight: 500;
+  --nav-item-weight-active: 500;
+  --nav-item-weight-hover: 500;
+  --nav-item-color: var(--ink-sidebar-item);
+  --nav-item-color-hover: var(--ink-sidebar-item-active-color);
+  --nav-item-color-active: var(--ink-sidebar-item-active-color);
+  --nav-item-color-selected: var(--ink-sidebar-item-active-color);
+  --nav-item-color-highlighted: var(--ink-sidebar-item-active-color);
+  --nav-item-background-hover: var(--ink-hover);
+  --nav-item-background-active: var(--ink-selected);
+  --nav-item-background-selected: var(--ink-selected);
+  --nav-item-radius: 0px;
+  --nav-item-padding: 0 10px 0 16px;
+  --nav-item-parent-padding: 0 10px 0 16px;
+  --nav-item-children-padding-start: 0;
+  --nav-item-children-margin-start: 0;
+  --nav-indentation-guide-width: 0px;
+  --nav-collapse-icon-color: var(--ink-sidebar-action);
+  --nav-collapse-icon-color-collapsed: var(--ink-sidebar-action);
+
+  --input-height: 30px;
+  --input-radius: 8px;
+  --input-font-weight: 400;
+  --input-border-width: 1px;
+  --input-shadow: none;
+  --input-shadow-hover: none;
+
+  --checkbox-radius: 4px;
+  --checkbox-color: var(--ink-primary);
+  --checkbox-color-hover: var(--ink-primary-hover);
+  --checklist-done-decoration: none;
+  --checklist-done-color: var(--ink-text-muted);
+
+  --list-indent: 2em;
+  --list-marker-color: var(--ink-text);
+  --list-marker-color-collapsed: var(--ink-primary);
+
+  --header-height: var(--ink-header-height);
+  --tab-stacked-header-width: var(--ink-header-height);
+  --tab-radius: 0px;
+  --tab-radius-active: 6px;
+  --tab-font-size: 13px;
+  --tab-text-color: var(--ink-text-muted);
+  --tab-text-color-focused: var(--ink-text-muted);
+  --tab-text-color-active: var(--ink-text);
+  --tab-text-color-focused-active: var(--ink-text);
+  --tab-text-color-focused-active-current: var(--ink-text);
+  --tab-divider-color: transparent;
+
+  --status-bar-font-size: 11px;
+  --status-bar-text-color: var(--ink-text-light);
+  --status-bar-background: transparent;
+  --status-bar-border-color: transparent;
+  --status-bar-border-width: 0;
+  --status-bar-radius: 0;
+
+  --ribbon-background: var(--ink-sidebar-bg);
+  --ribbon-background-collapsed: var(--ink-sidebar-bg);
+
+  --prompt-border-width: 1px;
+  --prompt-border-color: var(--ink-border);
+  --modal-border-width: 1px;
+  --modal-border-color: var(--ink-border);
+  --modal-radius: 15px;
+  --menu-radius: 8px;
+
+  --metadata-label-font-size: 13px;
+  --metadata-input-font-size: 13px;
+  --metadata-label-text-color: var(--ink-text-light);
+  --metadata-divider-width: 0;
+  --metadata-border-width: 0;
+  --metadata-padding: 0;
+  --metadata-property-radius: 6px;
+  --metadata-property-background-hover: var(--ink-hover);
+  --metadata-input-height: 24px;
+  --metadata-label-width: 7em;
+
+  --caret-color: var(--ink-caret);
+  --text-selection: var(--ink-selection);
+  --text-highlight-bg: var(--ink-mark-bg);
+  --text-highlight-bg-active: var(--ink-search-match);
+
+  --background-primary: var(--ink-editor-bg);
+  --background-primary-alt: var(--ink-list-bg);
+  --background-secondary: var(--ink-sidebar-bg);
+  --background-secondary-alt: var(--ink-sidebar-bg);
+  --background-modifier-border: var(--ink-border);
+  --background-modifier-border-hover: var(--ink-strong-border);
+  --background-modifier-border-focus: var(--ink-primary);
+  --background-modifier-hover: var(--ink-hover);
+  --background-modifier-active-hover: var(--ink-selected);
+  --background-modifier-form-field: var(--ink-input-bg);
+  --background-modifier-message: var(--ink-tooltip-bg);
+
+  --text-normal: var(--ink-text);
+  --text-muted: var(--ink-text-muted);
+  --text-faint: var(--ink-text-light);
+  --text-accent: var(--ink-link);
+  --text-accent-hover: var(--ink-link-hover);
+  --text-on-accent: #ffffff;
+
+  --interactive-normal: var(--ink-input-bg);
+  --interactive-hover: var(--ink-hover-solid);
+  --interactive-accent: var(--ink-primary);
+  --interactive-accent-hover: var(--ink-primary-hover);
+
+  --icon-color: var(--ink-icon);
+  --icon-color-hover: var(--ink-icon-hover);
+  --icon-color-active: var(--ink-icon-hover);
+  --icon-color-focused: var(--ink-icon-hover);
+
+  --titlebar-background: var(--ink-sidebar-bg);
+  --titlebar-background-focused: var(--ink-sidebar-bg);
+  --titlebar-text-color: var(--ink-text-muted);
+  --titlebar-text-color-focused: var(--ink-text);
+  --tab-container-background: var(--ink-editor-bg);
+  --tab-background-active: var(--ink-selected-soft);
+  --tab-switcher-background: var(--ink-sidebar-bg);
+  --workspace-background-translucent: var(--ink-sidebar-bg);
+
+  --bases-cards-background: var(--ink-list-bg);
+  --bases-embed-border-width: 0;
+}
+
+.theme-light {
+  color-scheme: light;
+  --accent-h: 217;
+  --accent-s: 91%;
+  --accent-l: 60%;
+
+  --color-base-00: #ffffff;
+  --color-base-05: #fafaf9;
+  --color-base-10: #f3f4f6;
+  --color-base-20: #f3f4f6;
+  --color-base-25: #e5e7eb;
+  --color-base-30: #d4d4d8;
+  --color-base-35: #c4c4c8;
+  --color-base-40: #a3a3a3;
+  --color-base-50: #8a8a8a;
+  --color-base-60: #666666;
+  --color-base-70: #404040;
+  --color-base-100: #171717;
+
+  --ink-primary: #3c83f6;
+  --ink-primary-hover: #2463eb;
+  --ink-link: #3c83f6;
+  --ink-link-hover: #2463eb;
+
+  --ink-text: rgba(0, 0, 0, 0.87);
+  --ink-text-muted: rgba(0, 0, 0, 0.6);
+  --ink-text-light: rgba(0, 0, 0, 0.4);
+  --ink-border: rgba(23, 23, 23, 0.15);
+  --ink-strong-border: rgba(23, 23, 23, 0.22);
+  --ink-internal-border: rgba(23, 23, 23, 0.1);
+  --ink-solid-border: #d4d4d8;
+  --ink-hover: rgba(0, 0, 0, 0.03);
+  --ink-hover-solid: #f5f5f5;
+  --ink-selected: #cbd5e1;
+  --ink-selected-soft: rgba(0, 0, 0, 0.07);
+  --ink-icon: rgba(0, 0, 0, 0.4);
+  --ink-icon-hover: rgba(0, 0, 0, 0.8);
+  --ink-input-bg: #ffffff;
+  --ink-input-placeholder: rgba(191, 191, 191, 0.87);
+  --ink-scrollbar-thumb: rgba(0, 0, 0, 0.2);
+  --ink-tooltip-bg: #ffffff;
+  --ink-tooltip-text: rgba(0, 0, 0, 0.6);
+  --ink-menu-bg: #ffffff;
+  --ink-shadow: 0px 2px 4px 0px rgba(34, 36, 38, 0.12), 0px 2px 10px 0px rgba(34, 36, 38, 0.15);
+
+  --ink-sidebar-bg: #f3f4f6;
+  --ink-sidebar-border: rgba(23, 23, 23, 0.15);
+  --ink-sidebar-item: rgba(0, 0, 0, 0.85);
+  --ink-sidebar-item-active-color: rgba(0, 0, 0, 0.85);
+  --ink-sidebar-section: rgba(0, 0, 0, 0.4);
+  --ink-sidebar-action: rgba(0, 0, 0, 0.4);
+  --ink-sidebar-action-hover: rgba(0, 0, 0, 0.8);
+  --ink-sidebar-footer-bg: rgba(255, 255, 255, 0.02);
+
+  --ink-list-bg: #fafaf9;
+  --ink-list-border: #e5e7eb;
+  --ink-list-item-header: rgba(0, 0, 0, 0.87);
+  --ink-list-item-text: rgba(0, 0, 0, 0.6);
+  --ink-list-item-date: #3c83f6;
+  --ink-list-item-selected: #cbd5e1;
+
+  --ink-editor-bg: #ffffff;
+  --ink-editor-fg: #1f2937;
+  --ink-caret: #7c3bed;
+  --ink-selection: rgba(124, 59, 237, 0.3);
+  --ink-active-line: rgba(145, 195, 253, 0.2);
+  --ink-gutter: #cbd5e1;
+  --ink-gutter-border: #e1e7ef;
+  --ink-search-match: rgba(245, 159, 10, 0.25);
+  --ink-mark-bg: rgba(231, 176, 8, 0.3);
+  --ink-mark-underline: #e7b008;
+
+  --ink-codeblock-bg: rgba(225, 231, 239, 0.1);
+  --ink-codeblock-border: rgba(203, 213, 225, 0.5);
+  --ink-inline-code-bg: rgba(0, 0, 0, 0.05);
+  --ink-table-head-bg: rgba(0, 0, 0, 0.1);
+  --ink-table-stripe-bg: rgba(0, 0, 0, 0.05);
+
+  --ink-syntax-comment: #94a3b8;
+  --ink-syntax-literal: #2463eb;
+  --ink-syntax-definition: #db2979;
+  --ink-syntax-function: #088eaf;
+  --ink-syntax-string: #16a249;
+  --ink-syntax-link: #0d968b;
+  --ink-syntax-keyword: #7c3bed;
+  --ink-syntax-quote: #48566a;
+  --ink-md-list-1: #6467f2;
+  --ink-md-list-2: #f97415;
+  --ink-md-list-3: #10b77f;
+
+  --ink-tag-text: #6b7280;
+  --ink-tag-bg: rgba(156, 163, 176, 0.2);
+  --ink-tag-bg-hover: rgba(148, 163, 184, 0.4);
+  --ink-tag-border: rgba(148, 163, 184, 0.4);
+
+  --ink-kbd-bg: #f9fafb;
+}
+
+.theme-dark {
+  color-scheme: dark;
+  --accent-h: 213;
+  --accent-s: 94%;
+  --accent-l: 68%;
+
+  --color-base-00: #0a0a0a;
+  --color-base-05: #0f0f0f;
+  --color-base-10: #111111;
+  --color-base-20: #171717;
+  --color-base-25: #1c1c1c;
+  --color-base-30: #262626;
+  --color-base-35: #3f3f46;
+  --color-base-40: #525252;
+  --color-base-50: #737373;
+  --color-base-60: #999999;
+  --color-base-70: #b8b8b8;
+  --color-base-100: #fafafa;
+
+  --ink-primary: #61a6fa;
+  --ink-primary-hover: #91c3fd;
+  --ink-link: #3c83f6;
+  --ink-link-hover: #61a6fa;
+
+  --ink-text: rgba(250, 250, 250, 0.87);
+  --ink-text-muted: rgba(250, 250, 250, 0.6);
+  --ink-text-light: rgba(250, 250, 250, 0.4);
+  --ink-border: rgba(245, 245, 245, 0.1);
+  --ink-strong-border: rgba(245, 245, 245, 0.22);
+  --ink-internal-border: rgba(245, 245, 245, 0.1);
+  --ink-solid-border: #3f3f46;
+  --ink-hover: rgba(255, 255, 255, 0.04);
+  --ink-hover-solid: #262626;
+  --ink-selected: #344256;
+  --ink-selected-soft: rgba(255, 255, 255, 0.08);
+  --ink-icon: rgba(250, 250, 250, 0.5);
+  --ink-icon-hover: rgba(250, 250, 250, 0.85);
+  --ink-input-bg: #171717;
+  --ink-input-placeholder: rgba(230, 230, 230, 0.25);
+  --ink-scrollbar-thumb: rgba(255, 255, 255, 0.2);
+  --ink-tooltip-bg: #171717;
+  --ink-tooltip-text: rgba(250, 250, 250, 0.6);
+  --ink-menu-bg: #171717;
+  --ink-shadow: 0px 2px 4px 0px rgba(0, 0, 0, 0.2), 0px 2px 10px 0px rgba(0, 0, 0, 0.3);
+
+  --ink-sidebar-bg: #171717;
+  --ink-sidebar-border: #262626;
+  --ink-sidebar-item: rgba(250, 250, 250, 0.6);
+  --ink-sidebar-item-active-color: rgba(250, 250, 250, 0.87);
+  --ink-sidebar-section: rgba(250, 250, 250, 0.4);
+  --ink-sidebar-action: rgba(250, 250, 250, 0.3);
+  --ink-sidebar-action-hover: rgba(250, 250, 250, 0.85);
+  --ink-sidebar-footer-bg: rgba(38, 38, 38, 0.5);
+
+  --ink-list-bg: #111111;
+  --ink-list-border: rgba(38, 38, 38, 0.75);
+  --ink-list-item-header: rgba(250, 250, 250, 0.87);
+  --ink-list-item-text: rgba(250, 250, 250, 0.6);
+  --ink-list-item-date: #61a6fa;
+  --ink-list-item-selected: #344256;
+
+  --ink-editor-bg: #0a0a0a;
+  --ink-editor-fg: #d1d5db;
+  --ink-caret: #a689fa;
+  --ink-selection: rgba(166, 137, 250, 0.3);
+  --ink-active-line: rgba(75, 85, 99, 0.2);
+  --ink-gutter: #6b7280;
+  --ink-gutter-border: #262626;
+  --ink-search-match: rgba(245, 159, 10, 0.25);
+  --ink-mark-bg: rgba(231, 176, 8, 0.3);
+  --ink-mark-underline: #e7b008;
+
+  --ink-codeblock-bg: rgba(64, 64, 64, 0.2);
+  --ink-codeblock-border: rgba(190, 219, 254, 0.1);
+  --ink-inline-code-bg: rgba(255, 255, 255, 0.08);
+  --ink-table-head-bg: rgba(255, 255, 255, 0.15);
+  --ink-table-stripe-bg: rgba(255, 255, 255, 0.08);
+
+  --ink-syntax-comment: #9ca3b0;
+  --ink-syntax-literal: #61a6fa;
+  --ink-syntax-definition: #f471b5;
+  --ink-syntax-function: #67e8f9;
+  --ink-syntax-string: #36d399;
+  --ink-syntax-link: #14b8a5;
+  --ink-syntax-keyword: #a689fa;
+  --ink-syntax-quote: #9ca3b0;
+  --ink-md-list-1: #6467f2;
+  --ink-md-list-2: #f97415;
+  --ink-md-list-3: #10b77f;
+
+  --ink-tag-text: #9ca3b0;
+  --ink-tag-bg: rgba(156, 163, 176, 0.2);
+  --ink-tag-bg-hover: rgba(148, 163, 184, 0.4);
+  --ink-tag-border: rgba(148, 163, 184, 0.4);
+
+  --ink-kbd-bg: rgba(255, 255, 255, 0.02);
+}
+
+/* ───────────────────────── 2. Global chrome ───────────────────────── */
+
+body {
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: "calt", "liga";
+}
+
+/* Inkdrop draws native window chrome; a tiling WM needs no in-app window buttons. */
+.titlebar-button-container.mod-right {
+  display: none;
+}
+
+::selection {
+  background-color: var(--ink-selection);
+}
+
+.workspace-leaf-resize-handle {
+  --divider-color-hover: var(--ink-primary);
+}
+
+.tooltip {
+  background-color: var(--ink-tooltip-bg);
+  color: var(--ink-tooltip-text);
+  border: 1px solid var(--ink-solid-border);
+  box-shadow: var(--ink-shadow);
+  border-radius: 6px;
+  font-size: 12px;
+  padding: 5px 9px;
+}
+.tooltip .tooltip-arrow {
+  display: none;
+}
+
+.menu {
+  background-color: var(--ink-menu-bg);
+  border: 1px solid var(--ink-border);
+  box-shadow: var(--ink-shadow);
+  padding: 4px;
+}
+.menu-item {
+  border-radius: 5px;
+  font-size: 13px;
+}
+.menu-separator {
+  border-color: var(--ink-internal-border);
+}
+
+.modal,
+.prompt {
+  background-color: var(--ink-menu-bg);
+  box-shadow: var(--ink-shadow);
+}
+.prompt-input-container input {
+  font-size: 16px;
+}
+.suggestion-item.is-selected {
+  background-color: var(--ink-hover-solid);
+  border-radius: 8px;
+}
+
+input[type="text"],
+input[type="search"],
+input[type="email"],
+input[type="password"],
+input[type="number"],
+textarea {
+  border-color: var(--ink-border);
+}
+input::placeholder {
+  color: var(--ink-input-placeholder);
+}
+
+button.mod-cta {
+  font-weight: 600;
+}
+
+/* ───────────────────────── 3. Left sidebar: two columns ───────────────────────── */
+
+.workspace-split.mod-left-split {
+  background-color: var(--ink-sidebar-bg);
+  border-right: 1px solid var(--ink-list-border);
+}
+
+/* Two-column mode: a second tab group in the left dock showing a base. */
+.workspace-split.mod-left-split:not(.is-sidedock-collapsed):has(> .workspace-tabs ~ .workspace-tabs):has(.workspace-leaf-content[data-type="bases"]) {
+  display: grid;
+  grid-template-columns: var(--ink-sidebar-width) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+.workspace-split.mod-left-split:has(> .workspace-tabs ~ .workspace-tabs):has(.workspace-leaf-content[data-type="bases"]) > .workspace-tabs {
+  grid-column: 1;
+  grid-row: 1;
+  height: auto !important;
+  width: auto !important;
+  min-height: 0;
+  min-width: 0;
+}
+.workspace-split.mod-left-split:has(> .workspace-tabs ~ .workspace-tabs) > .workspace-tabs:has(> .workspace-tab-container > .workspace-leaf > .workspace-leaf-content[data-type="bases"]) {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  border-left: 1px solid var(--ink-sidebar-border);
+  background-color: var(--ink-list-bg);
+}
+.workspace-split.mod-left-split:has(> .workspace-tabs ~ .workspace-tabs):has(.workspace-leaf-content[data-type="bases"]) > .workspace-sidedock-vault-profile {
+  grid-column: 1;
+  grid-row: 2;
+}
+.workspace-split.mod-left-split:has(.workspace-leaf-content[data-type="bases"]) > .workspace-tabs > .workspace-leaf-resize-handle {
+  display: none;
+}
+
+/* Sidebar top row: the dock's view switcher, where Inkdrop keeps its gear. */
+.mod-left-split .workspace-tab-header-container {
+  height: var(--ink-header-height);
+  background-color: transparent;
+  border-bottom: none;
+  padding: 0 8px;
+}
+.mod-left-split .workspace-tab-header-container-inner {
+  gap: 2px;
+  padding: 0;
+  margin: 0;
+  align-items: center;
+}
+.mod-left-split .workspace-tab-header {
+  --icon-color: var(--ink-sidebar-action);
+  --icon-color-hover: var(--ink-sidebar-action-hover);
+  --icon-size: 17px;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.mod-left-split .workspace-tab-header.is-active {
+  --icon-color: var(--ink-sidebar-action-hover);
+}
+.mod-left-split .workspace-tab-header .workspace-tab-header-inner {
+  padding: 5px 6px;
+  border-radius: 6px;
+}
+.mod-left-split .workspace-tab-header:hover .workspace-tab-header-inner {
+  background-color: var(--ink-hover);
+}
+.sidebar-toggle-button .clickable-icon {
+  --icon-size: 17px;
+}
+
+/* The note-list column needs no tab strip while it holds a single tab. */
+.mod-left-split .workspace-tabs:has(> .workspace-tab-container > .workspace-leaf > .workspace-leaf-content[data-type="bases"]) > .workspace-tab-header-container:has(.workspace-tab-header:only-child) {
+  display: none;
+}
+
+/* File explorer as Inkdrop's notebook menu */
+.mod-left-split .workspace-leaf-content[data-type="file-explorer"] .nav-header {
+  padding: 0 8px 0 14px;
+  height: var(--ink-row-height);
+  display: flex;
+  align-items: center;
+}
+.mod-left-split .workspace-leaf-content[data-type="file-explorer"] .nav-header::before {
+  content: "Notebooks";
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--ink-sidebar-section);
+  flex: 1;
+}
+.mod-left-split .workspace-leaf-content[data-type="file-explorer"] .nav-buttons-container {
+  padding: 0;
+  gap: 0;
+  justify-content: flex-end;
+  flex: 0 0 auto;
+}
+.mod-left-split .nav-buttons-container .nav-action-button {
+  --icon-size: 16px;
+  --icon-color: var(--ink-sidebar-action);
+  --icon-color-hover: var(--ink-sidebar-action-hover);
+  padding: 4px;
+}
+/* Inkdrop shows two actions here; reveal the rest on hover. */
+.mod-left-split .workspace-leaf-content[data-type="file-explorer"] .nav-buttons-container .nav-action-button:nth-child(n + 3) {
+  display: none;
+}
+.mod-left-split .workspace-leaf-content[data-type="file-explorer"] .nav-header:hover .nav-action-button:nth-child(n + 3) {
+  display: flex;
+}
+.mod-left-split .workspace-leaf-content[data-type="file-explorer"] .nav-header:hover::before {
+  content: "";
+}
+
+.mod-left-split .nav-files-container {
+  padding: 0 0 16px 0;
+}
+.mod-left-split .tree-item-self {
+  min-height: var(--ink-row-height);
+  align-items: center;
+  margin-bottom: 0;
+  line-height: 1.3;
+  position: relative;
+}
+.mod-left-split .nav-folder-title,
+.mod-left-split .nav-file-title {
+  padding-inline-start: calc(38px + var(--ink-depth, 0) * 16px) !important;
+  margin-inline-start: 0 !important;
+  padding-inline-end: 10px;
+}
+/* Obsidian writes its own inline !important indent (24px in total) on rows
+   that have no collapse arrow; a transparent border makes up the difference. */
+.mod-left-split .tree-item-self[style*="padding-inline-start"] {
+  border-inline-start: calc(14px + var(--ink-depth, 0) * 16px) solid transparent;
+}
+.mod-left-split .nav-folder-children .tree-item-self {
+  --ink-depth: 1;
+}
+.mod-left-split .nav-folder-children .nav-folder-children .tree-item-self {
+  --ink-depth: 2;
+}
+.mod-left-split .nav-folder-children .nav-folder-children .nav-folder-children .tree-item-self {
+  --ink-depth: 3;
+}
+.mod-left-split .nav-folder-children .nav-folder-children .nav-folder-children .nav-folder-children .tree-item-self {
+  --ink-depth: 4;
+}
+.mod-left-split .nav-folder-children {
+  padding: 0 !important;
+  margin: 0 !important;
+  border: none !important;
+}
+.mod-left-split .nav-folder-title .collapse-icon {
+  position: absolute;
+  inset-inline-start: calc(16px + var(--ink-depth, 0) * 16px);
+  margin: 0 !important;
+  padding: 0;
+  --icon-size: 14px;
+  opacity: 1;
+}
+.mod-left-split .nav-folder-title .collapse-icon svg {
+  stroke-width: 1.5px;
+}
+/* Notebook and note glyphs */
+.mod-left-split .nav-folder-title-content::before,
+.mod-left-split .nav-file-title-content::before {
+  content: "";
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  margin-inline-end: 5px;
+  vertical-align: -3px;
+  background-color: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.mod-left-split .nav-file-title-content::before {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z'/%3E%3Cpath d='M14 2v4a2 2 0 0 0 2 2h4'/%3E%3Cpath d='M10 9H8'/%3E%3Cpath d='M16 13H8'/%3E%3Cpath d='M16 17H8'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z'/%3E%3Cpath d='M14 2v4a2 2 0 0 0 2 2h4'/%3E%3Cpath d='M10 9H8'/%3E%3Cpath d='M16 13H8'/%3E%3Cpath d='M16 17H8'/%3E%3C/svg%3E");
+  opacity: 0.75;
+}
+.mod-left-split .nav-file-title-content,
+.mod-left-split .nav-folder-title-content {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mod-left-split .nav-file-tag {
+  background: transparent;
+  color: var(--ink-sidebar-section);
+  font-size: 10px;
+  font-weight: 500;
+}
+/* The note-list base is plumbing, not a note. */
+.nav-file-title[data-path="Notes.base"] {
+  display: none;
+}
+
+/* Vault switcher as Inkdrop's sync-status footer */
+.workspace-sidedock-vault-profile {
+  background-color: var(--ink-sidebar-footer-bg);
+  border-top: 1px solid var(--ink-sidebar-border);
+  padding: 0 8px 0 14px;
+  min-height: 40px;
+}
+.workspace-sidedock-vault-profile .workspace-drawer-vault-switcher {
+  padding: 4px 0;
+  background: transparent !important;
+  gap: 6px;
+}
+.workspace-sidedock-vault-profile .workspace-drawer-vault-name {
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--ink-text-muted);
+}
+.workspace-sidedock-vault-profile .workspace-drawer-vault-switcher-icon {
+  order: 2;
+  color: var(--ink-sidebar-action);
+  --icon-size: 13px;
+}
+.workspace-sidedock-vault-profile .clickable-icon {
+  --icon-size: 16px;
+  --icon-color: var(--ink-sidebar-action);
+  --icon-color-hover: var(--ink-sidebar-action-hover);
+}
+
+/* ───────────────────────── 4. Note list (a base shown in the left sidebar) ───────────────────────── */
+
+.mod-left-split .workspace-leaf-content[data-type="bases"] {
+  background-color: var(--ink-list-bg);
+  --background-primary: var(--ink-list-bg);
+}
+.mod-left-split .workspace-leaf-content[data-type="bases"] .view-content {
+  background-color: var(--ink-list-bg);
+  padding: 0;
+}
+.mod-left-split .bases-header {
+  height: var(--ink-header-height);
+  padding: 0 8px;
+  border-bottom: none;
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.mod-left-split .bases-toolbar {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0;
+  padding: 0;
+  --icon-size: 17px;
+  --icon-color: var(--ink-sidebar-action);
+}
+.mod-left-split .bases-toolbar .text-icon-button {
+  color: var(--ink-icon);
+  background: transparent;
+  box-shadow: none;
+}
+.mod-left-split .bases-toolbar .text-icon-button:hover {
+  color: var(--ink-icon-hover);
+  background-color: var(--ink-hover);
+}
+.mod-left-split .bases-toolbar-results-menu,
+.mod-left-split .bases-toolbar-group-menu,
+.mod-left-split .bases-toolbar-filter-menu,
+.mod-left-split .bases-toolbar-properties-menu,
+.mod-left-split .bases-toolbar-display-menu {
+  display: none;
+}
+.mod-left-split .bases-toolbar-sort-menu {
+  order: -1;
+}
+.mod-left-split .bases-toolbar-search {
+  display: none;
+}
+.mod-left-split .bases-toolbar-new-item-menu {
+  margin-inline-start: auto;
+}
+.mod-left-split .bases-toolbar-views-menu {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: calc(100% - 130px);
+}
+.mod-left-split .bases-toolbar-views-menu .text-icon-button {
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--ink-text);
+  gap: 6px;
+}
+.mod-left-split .bases-toolbar-views-menu .text-icon-button .text-button-icon:last-child {
+  display: none;
+}
+
+/* Inkdrop's filter box: the base's own search row, always shown */
+.mod-left-split .bases-search-row {
+  display: block !important;
+  padding: 1px 12px 12px;
+  border: none;
+  background: transparent;
+}
+.mod-left-split .bases-search-row .search-input-container {
+  width: 100%;
+  max-width: none;
+}
+.mod-left-split .bases-search-row .search-input-container::before {
+  inset-inline-start: 10px;
+  background-color: var(--ink-input-placeholder);
+}
+.mod-left-split .bases-search-row input {
+  height: 29px;
+  width: 100%;
+  padding-inline-start: 36px;
+  border-radius: 8px;
+  border: 1px solid var(--ink-internal-border);
+  background-color: var(--ink-input-bg);
+  font-size: 14px;
+  box-shadow: none;
+}
+.mod-left-split .bases-search-row input:focus {
+  border-color: var(--ink-primary);
+  box-shadow: none;
+}
+.mod-left-split .bases-search-row .document-search-count {
+  display: none;
+}
+
+.mod-left-split .bases-view {
+  padding: 0;
+  overflow-x: hidden;
+}
+.mod-left-split .bases-list-container {
+  cursor: default;
+  user-select: none;
+  padding: 0;
+}
+.mod-left-split .bases-list-item {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: 13px 10px 14px 14px;
+  border-bottom: 1px solid var(--ink-list-border);
+  font-family: var(--ink-font-ui);
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--ink-list-item-text);
+  cursor: default;
+}
+.mod-left-split .bases-list-item:hover {
+  background-color: var(--ink-hover);
+}
+.mod-left-split .bases-list-item:has(.ink-active) {
+  background-color: var(--ink-list-item-selected);
+}
+.mod-left-split .bases-list-item .list-bullet,
+.mod-left-split .bases-list-item .bases-list-separator {
+  display: none;
+}
+.mod-left-split .bases-list-item .bases-list-item-properties {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 6px;
+}
+.mod-left-split .bases-list-item .bases-list-property {
+  cursor: default;
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+.mod-left-split .bases-list-item .bases-list-property:has(.ink-active),
+.mod-left-split .bases-list-item .bases-list-property:has(.bases-rendered-value:empty) {
+  display: none;
+}
+/* Title */
+.mod-left-split .bases-list-item .bases-list-property:first-child {
+  flex: 0 0 100%;
+  white-space: normal;
+  margin-bottom: 7px;
+}
+.mod-left-split .bases-list-item .bases-list-property:first-child .internal-link {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 20px;
+  color: var(--ink-list-item-header);
+  text-decoration: none;
+  cursor: default;
+}
+/* The whole row opens the note, as in Inkdrop. */
+.mod-left-split .bases-list-item .bases-list-property:first-child .internal-link::after {
+  content: "";
+  position: absolute;
+  inset: -13px -10px -14px -14px;
+}
+/* Date */
+.mod-left-split .bases-list-item .bases-rendered-value[data-property-type="date"],
+.mod-left-split .bases-list-item .bases-rendered-value[data-property-type="text"] {
+  color: var(--ink-list-item-date);
+}
+/* Tags: one clipped line beside the date */
+.mod-left-split .bases-list-item .bases-list-property:has(.value-list-container) {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to right, black calc(100% - 18px), transparent);
+  mask-image: linear-gradient(to right, black calc(100% - 18px), transparent);
+}
+.mod-left-split .bases-list-item .value-list-container {
+  display: inline;
+  white-space: nowrap;
+}
+.mod-left-split .bases-list-item .value-list-gap {
+  display: none;
+}
+.mod-left-split .bases-list-item a.tag {
+  font-size: 10.5px;
+  line-height: 15px;
+  padding: 0 5px;
+  margin-inline-end: 3px;
+  vertical-align: 1px;
+  pointer-events: none;
+}
+
+/* ───────────────────────── 5. Main area header ───────────────────────── */
+
+.workspace-split.mod-root {
+  background-color: var(--ink-editor-bg);
+}
+.mod-root .workspace-tab-header-container {
+  background-color: var(--ink-editor-bg);
+  border-bottom: none;
+  height: 36px;
+  padding-top: 4px;
+}
+.mod-root .workspace-tab-header {
+  background: transparent;
+  box-shadow: none !important;
+}
+.mod-root .workspace-tab-header::before,
+.mod-root .workspace-tab-header::after {
+  display: none;
+}
+.mod-root .workspace-tab-header .workspace-tab-header-inner {
+  border-radius: 6px;
+  margin: 2px 0;
+}
+.mod-root .workspace-tab-header.is-active .workspace-tab-header-inner {
+  background-color: var(--ink-selected-soft);
+}
+.mod-root .workspace-tab-header-inner::after {
+  display: none;
+}
+
+/* With one tab open there is no tab strip, like Inkdrop; its buttons fold into the header row. */
+.mod-root .workspace-tabs:not(.mod-stacked) > .workspace-tab-header-container:has(.workspace-tab-header:only-child) {
+  height: 0;
+  padding: 0;
+  overflow: visible;
+  position: relative;
+  z-index: 6;
+}
+.mod-root .workspace-tabs:not(.mod-stacked) > .workspace-tab-header-container:has(.workspace-tab-header:only-child) > .workspace-tab-header-container-inner,
+.mod-root .workspace-tabs:not(.mod-stacked) > .workspace-tab-header-container:has(.workspace-tab-header:only-child) > .workspace-tab-header-new-tab,
+.mod-root .workspace-tabs:not(.mod-stacked) > .workspace-tab-header-container:has(.workspace-tab-header:only-child) > .workspace-tab-header-spacer,
+.mod-root .workspace-tabs:not(.mod-stacked) > .workspace-tab-header-container:has(.workspace-tab-header:only-child) > .workspace-tab-header-tab-list {
+  display: none;
+}
+.mod-root .workspace-tabs:not(.mod-stacked) > .workspace-tab-header-container:has(.workspace-tab-header:only-child) > .sidebar-toggle-button {
+  position: absolute;
+  top: 0;
+  height: var(--ink-header-height);
+  display: flex;
+  align-items: center;
+  padding: 0;
+}
+.mod-root .workspace-tabs:not(.mod-stacked) > .workspace-tab-header-container:has(.workspace-tab-header:only-child) > .sidebar-toggle-button.mod-right {
+  right: 44px;
+}
+.mod-root .workspace-tabs:not(.mod-stacked) > .workspace-tab-header-container:has(.workspace-tab-header:only-child) > .sidebar-toggle-button.mod-left {
+  left: 10px;
+}
+.mod-root .workspace-tabs.mod-top-right-space:not(.mod-stacked):has(> .workspace-tab-header-container .workspace-tab-header:only-child) .view-header .view-actions {
+  gap: 0;
+}
+.mod-root .workspace-tabs.mod-top-right-space:not(.mod-stacked):has(> .workspace-tab-header-container .workspace-tab-header:only-child) .view-header .view-actions .view-action:last-child {
+  margin-inline-start: 34px;
+}
+.mod-root .workspace-tabs.mod-top-left-space:not(.mod-stacked):has(> .workspace-tab-header-container .sidebar-toggle-button.mod-left):has(> .workspace-tab-header-container .workspace-tab-header:only-child) .view-header {
+  padding-inline-start: 44px;
+}
+
+.view-header {
+  height: var(--ink-header-height);
+  background-color: var(--ink-editor-bg);
+  border-bottom: none;
+  padding: 0 10px;
+  position: relative;
+  --icon-size: 18px;
+}
+.view-header .clickable-icon {
+  --icon-color: var(--ink-icon);
+  --icon-color-hover: var(--ink-icon-hover);
+  padding: 5px;
+}
+.view-header-nav-buttons {
+  gap: 2px;
+}
+.view-header-nav-buttons button:disabled,
+.view-header-nav-buttons .clickable-icon[aria-disabled="true"] {
+  opacity: 0.5;
+}
+/* Inkdrop keeps the title in the note, not the toolbar. */
+.mod-root .workspace-leaf-content[data-type="markdown"] .view-header-title-container {
+  visibility: hidden;
+}
+/* View-mode switch: a bordered pill centered in the toolbar */
+.mod-root .workspace-leaf-content[data-type="markdown"] .view-actions .view-action:nth-last-child(2) {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 44px;
+  height: 31px;
+  border-radius: 8px;
+  border: 1px solid var(--ink-solid-border);
+  background-color: var(--ink-selected-soft);
+  --icon-color: var(--ink-icon-hover);
+  --icon-size: 17px;
+}
+
+/* ───────────────────────── 6. Note title ───────────────────────── */
+
+.inline-title {
+  font-family: var(--ink-font-ui);
+  letter-spacing: -0.01em;
+  padding: 2px 16px 0 15px;
+  margin-bottom: 8px;
+}
+.markdown-reading-view .inline-title {
+  padding-inline: 0;
+  margin-bottom: 12px;
+}
+
+/* ───────────────────────── 7. Editor ───────────────────────── */
+
+.markdown-source-view.mod-cm6 {
+  --font-text-size: 14px;
+  --line-height-normal: 1.6;
+  --h1-size: 1em;
+  --h2-size: 1em;
+  --h3-size: 1em;
+  --h4-size: 1em;
+  --h5-size: 1em;
+  --h6-size: 1em;
+  --h1-line-height: 1.6;
+  --h2-line-height: 1.6;
+  --h3-line-height: 1.6;
+  --h4-line-height: 1.6;
+  --h5-line-height: 1.6;
+  --h6-line-height: 1.6;
+  --h1-weight: 700;
+  --h2-weight: 700;
+  --h3-weight: 700;
+  --h4-weight: 700;
+  --h5-weight: 700;
+  --h6-weight: 700;
+  --h1-color: var(--ink-syntax-definition);
+  --h2-color: var(--ink-syntax-definition);
+  --h3-color: var(--ink-syntax-definition);
+  --h4-color: var(--ink-syntax-definition);
+  --h5-color: var(--ink-syntax-definition);
+  --h6-color: var(--ink-syntax-definition);
+  --text-normal: var(--ink-editor-fg);
+  --link-color: var(--ink-syntax-link);
+  --link-external-color: var(--ink-syntax-link);
+  --link-unresolved-color: var(--ink-syntax-link);
+  --link-decoration: underline;
+  --link-external-decoration: underline;
+  --blockquote-color: var(--ink-syntax-quote);
+  --blockquote-font-style: italic;
+  --code-size: 1em;
+  --list-marker-color: var(--ink-md-list-1);
+  --bold-weight: 700;
+  --tag-size: 1em;
+  --tag-weight: 400;
+  --tag-padding-x: 0;
+  --tag-radius: 0;
+  --tag-border-width: 0;
+  --tag-background: transparent;
+  --tag-background-hover: transparent;
+  --tag-color: var(--ink-syntax-literal);
+  --tag-color-hover: var(--ink-syntax-literal);
+}
+.markdown-source-view.mod-cm6 .cm-scroller {
+  font-family: var(--ink-font-mono);
+  font-size: var(--ink-editor-font-size);
+  padding: 0;
+}
+.markdown-source-view.mod-cm6 .cm-content {
+  font-family: var(--ink-font-mono);
+  padding-bottom: 40vh;
+  padding-inline-end: 16px;
+}
+/* A transparent border gives the text its 8px gap without breaking the hanging
+   indents Obsidian writes inline, and keeps the active-line fill continuous. */
+.markdown-source-view.mod-cm6 .cm-line {
+  border-inline-start: 7px solid transparent;
+}
+.markdown-source-view.mod-cm6 .cm-contentContainer {
+  margin-top: 4px;
+}
+
+/* Gutter */
+.markdown-source-view.mod-cm6 .cm-gutters {
+  background-color: transparent;
+  border-inline-end: 1px solid var(--ink-gutter-border) !important;
+  color: var(--ink-gutter);
+  font-family: var(--ink-font-ui);
+  font-size: 11px;
+  margin-inline-end: 0;
+}
+.markdown-source-view.mod-cm6 .cm-lineNumbers .cm-gutterElement {
+  min-width: 61px;
+  padding: 0 11px 0 0;
+  text-align: right;
+  color: var(--ink-gutter);
+  font-variant-numeric: tabular-nums;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+/* Inkdrop's active-line fill starts 28px in from the pane edge */
+.markdown-source-view.mod-cm6 .cm-lineNumbers .cm-gutterElement.cm-active,
+.markdown-source-view.mod-cm6 .cm-gutterElement.cm-activeLineGutter {
+  background: linear-gradient(to right, transparent 28px, var(--ink-active-line) 28px);
+  color: var(--ink-gutter);
+}
+.markdown-source-view.mod-cm6 .cm-foldGutter {
+  display: none;
+}
+
+/* Active line, cursor, selection */
+.markdown-source-view.mod-cm6 .cm-line.cm-active {
+  background-color: var(--ink-active-line);
+}
+.markdown-source-view.mod-cm6 .cm-cursor {
+  border-left: 2px solid var(--ink-caret);
+}
+.markdown-source-view.mod-cm6 .cm-fat-cursor {
+  background-color: var(--ink-caret) !important;
+  outline-color: var(--ink-caret) !important;
+  color: #ffffff !important;
+}
+.markdown-source-view.mod-cm6 .cm-selectionBackground,
+.markdown-source-view.mod-cm6 .cm-focused .cm-selectionBackground {
+  background-color: var(--ink-selection) !important;
+}
+.cm-searchMatch,
+.obsidian-search-match-highlight {
+  background-color: var(--ink-search-match) !important;
+  box-shadow: none !important;
+}
+
+/* Markdown syntax colours */
+.markdown-source-view.mod-cm6 .cm-header {
+  font-weight: 700;
+  color: var(--ink-syntax-definition);
+  font-family: var(--ink-font-mono);
+  letter-spacing: 0;
+}
+.markdown-source-view.mod-cm6 .cm-formatting-header {
+  color: var(--ink-syntax-definition);
+}
+.markdown-source-view.mod-cm6 .cm-strong {
+  font-weight: 700;
+  color: var(--ink-editor-fg);
+}
+.markdown-source-view.mod-cm6 .cm-em {
+  font-style: italic;
+  color: var(--ink-editor-fg);
+}
+.markdown-source-view.mod-cm6 .cm-formatting-strong,
+.markdown-source-view.mod-cm6 .cm-formatting-em,
+.markdown-source-view.mod-cm6 .cm-formatting-strikethrough,
+.markdown-source-view.mod-cm6 .cm-formatting-highlight {
+  color: var(--ink-syntax-literal);
+}
+.markdown-source-view.mod-cm6 .cm-quote,
+.markdown-source-view.mod-cm6 .cm-formatting-quote {
+  color: var(--ink-syntax-quote);
+  font-style: italic;
+}
+.markdown-source-view.mod-cm6 .HyperMD-quote::before {
+  display: none;
+}
+.markdown-source-view.mod-cm6 .cm-formatting-list,
+.markdown-source-view.mod-cm6 .cm-formatting-list-ul,
+.markdown-source-view.mod-cm6 .cm-formatting-list-ol {
+  color: var(--ink-md-list-1);
+}
+.markdown-source-view.mod-cm6 .HyperMD-list-line-2 .cm-formatting-list {
+  color: var(--ink-md-list-2);
+}
+.markdown-source-view.mod-cm6 .HyperMD-list-line-3 .cm-formatting-list {
+  color: var(--ink-md-list-3);
+}
+.markdown-source-view.mod-cm6 .cm-formatting-task {
+  color: var(--ink-syntax-literal);
+  font-weight: 700;
+}
+.markdown-source-view.mod-cm6 .cm-link,
+.markdown-source-view.mod-cm6 .cm-hmd-internal-link,
+.markdown-source-view.mod-cm6 .cm-url,
+.markdown-source-view.mod-cm6 .cm-hmd-barelink {
+  color: var(--ink-syntax-link);
+}
+.markdown-source-view.mod-cm6 .cm-formatting-link,
+.markdown-source-view.mod-cm6 .cm-formatting-link-string {
+  color: var(--ink-syntax-link);
+  text-decoration: none;
+}
+.markdown-source-view.mod-cm6 .cm-hr {
+  color: var(--ink-syntax-definition);
+  font-weight: 700;
+}
+.markdown-source-view.mod-cm6 .cm-comment {
+  color: var(--ink-syntax-comment);
+  font-style: italic;
+}
+.markdown-source-view.mod-cm6 .cm-highlight {
+  background-color: var(--ink-mark-bg);
+  text-decoration: underline var(--ink-mark-underline);
+  text-underline-offset: 3px;
+  text-decoration-thickness: 2px;
+  text-decoration-skip-ink: none;
+}
+.markdown-source-view.mod-cm6 .cm-hashtag {
+  font-family: var(--ink-font-mono);
+  color: var(--ink-syntax-literal);
+}
+/* Front matter */
+.markdown-source-view.mod-cm6 .cm-hmd-frontmatter {
+  color: var(--ink-editor-fg);
+  font-family: var(--ink-font-mono);
+}
+.markdown-source-view.mod-cm6 .cm-hmd-frontmatter.cm-def,
+.markdown-source-view.mod-cm6 .cm-hmd-frontmatter.cm-meta {
+  color: var(--ink-syntax-comment);
+}
+.markdown-source-view.mod-cm6 .cm-hmd-frontmatter.cm-atom {
+  color: var(--ink-syntax-definition);
+}
+.markdown-source-view.mod-cm6 .cm-hmd-frontmatter.cm-string {
+  color: var(--ink-syntax-string);
+}
+.markdown-source-view.mod-cm6 .cm-hmd-frontmatter.cm-number,
+.markdown-source-view.mod-cm6 .cm-hmd-frontmatter.cm-keyword {
+  color: var(--ink-syntax-literal);
+}
+
+/* Inline code: one bordered box that includes the back-ticks */
+.markdown-source-view.mod-cm6 .cm-inline-code {
+  background-color: var(--ink-codeblock-bg);
+  border-block: 1px solid var(--ink-codeblock-border);
+  border-radius: 0;
+  padding: 1px 0;
+  color: var(--ink-editor-fg);
+  font-size: 1em;
+}
+.markdown-source-view.mod-cm6 .cm-inline-code.cm-formatting {
+  color: var(--ink-syntax-comment);
+}
+.markdown-source-view.mod-cm6 .cm-inline-code.cm-formatting:has(+ .cm-inline-code:not(.cm-formatting)) {
+  border-inline-start: 1px solid var(--ink-codeblock-border);
+  border-start-start-radius: 3px;
+  border-end-start-radius: 3px;
+  padding-inline-start: 1px;
+}
+.markdown-source-view.mod-cm6 .cm-inline-code:not(.cm-formatting) + .cm-inline-code.cm-formatting {
+  border-inline-end: 1px solid var(--ink-codeblock-border);
+  border-start-end-radius: 3px;
+  border-end-end-radius: 3px;
+  padding-inline-end: 1px;
+}
+
+/* Fenced code: one bordered box around the whole block */
+.markdown-source-view.mod-cm6 .cm-line.HyperMD-codeblock {
+  background-color: var(--ink-codeblock-bg);
+  border-inline: 1px solid var(--ink-codeblock-border);
+  color: var(--ink-editor-fg);
+  margin-inline: 4px 16px;
+  padding-inline-start: 4px;
+}
+.markdown-source-view.mod-cm6 .cm-line.HyperMD-codeblock-begin {
+  border-top: 1px solid var(--ink-codeblock-border);
+  border-radius: 4px 4px 0 0;
+  color: var(--ink-syntax-definition);
+}
+.markdown-source-view.mod-cm6 .cm-line.HyperMD-codeblock-end {
+  border-bottom: 1px solid var(--ink-codeblock-border);
+  border-radius: 0 0 4px 4px;
+}
+/* Fence in blue, language name in pink, though Obsidian emits them as one span */
+.markdown-source-view.mod-cm6 .cm-line.HyperMD-codeblock-begin .cm-formatting-code-block {
+  background: linear-gradient(to right, var(--ink-syntax-literal) 3ch, var(--ink-syntax-definition) 3ch);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.markdown-source-view.mod-cm6 .cm-line.HyperMD-codeblock-end .cm-formatting-code-block {
+  color: var(--ink-syntax-literal);
+}
+.markdown-source-view.mod-cm6 .cm-indent::before {
+  display: none;
+}
+.markdown-source-view.mod-cm6 .code-block-flair {
+  display: none;
+}
+.markdown-source-view.mod-cm6 .cm-line.HyperMD-codeblock.cm-active {
+  background-color: var(--ink-active-line);
+}
+
+/* Code tokens (editor) */
+.cm-s-obsidian .HyperMD-codeblock .cm-keyword,
+.cm-s-obsidian .HyperMD-codeblock .cm-operator {
+  color: var(--ink-syntax-keyword);
+}
+.cm-s-obsidian .HyperMD-codeblock .cm-string,
+.cm-s-obsidian .HyperMD-codeblock .cm-string-2 {
+  color: var(--ink-syntax-string);
+}
+.cm-s-obsidian .HyperMD-codeblock .cm-number,
+.cm-s-obsidian .HyperMD-codeblock .cm-atom,
+.cm-s-obsidian .HyperMD-codeblock .cm-tag,
+.cm-s-obsidian .HyperMD-codeblock .cm-bracket,
+.cm-s-obsidian .HyperMD-codeblock .cm-punctuation {
+  color: var(--ink-syntax-literal);
+}
+.cm-s-obsidian .HyperMD-codeblock .cm-comment {
+  color: var(--ink-syntax-comment);
+  font-style: italic;
+}
+.cm-s-obsidian .HyperMD-codeblock .cm-def,
+.cm-s-obsidian .HyperMD-codeblock .cm-type,
+.cm-s-obsidian .HyperMD-codeblock .cm-qualifier,
+.cm-s-obsidian .HyperMD-codeblock .cm-builtin {
+  color: var(--ink-syntax-definition);
+}
+.cm-s-obsidian .HyperMD-codeblock .cm-attribute,
+.cm-s-obsidian .HyperMD-codeblock .cm-variable-3 {
+  color: var(--ink-syntax-function);
+}
+.cm-s-obsidian .HyperMD-codeblock .cm-variable,
+.cm-s-obsidian .HyperMD-codeblock .cm-variable-2,
+.cm-s-obsidian .HyperMD-codeblock .cm-property {
+  color: var(--ink-editor-fg);
+}
+
+/* ───────────────────────── 8. Preview (reading view) ───────────────────────── */
+
+.markdown-reading-view {
+  --font-text-size: 16px;
+}
+.markdown-preview-view {
+  padding: 4px 20px 60px 15px;
+  font-size: 16px;
+  line-height: 1.5;
+}
+.markdown-rendered {
+  --p-spacing: 16px;
+  --heading-spacing: 24px;
+}
+.markdown-rendered h1,
+.markdown-rendered h2,
+.markdown-rendered h3,
+.markdown-rendered h4,
+.markdown-rendered h5,
+.markdown-rendered h6 {
+  margin-top: 24px;
+  margin-bottom: 16px;
+  letter-spacing: 0;
+}
+.markdown-rendered h1 {
+  padding-bottom: 0.3em;
+  border-bottom: 2px solid var(--ink-border);
+}
+.markdown-rendered h2 {
+  padding-bottom: 0.3em;
+  border-bottom: 1px solid var(--ink-border);
+}
+.markdown-rendered p,
+.markdown-rendered ul,
+.markdown-rendered ol,
+.markdown-rendered blockquote,
+.markdown-rendered pre,
+.markdown-rendered table {
+  margin-block-start: 0;
+  margin-block-end: 16px;
+}
+.markdown-rendered ul ul,
+.markdown-rendered ul ol,
+.markdown-rendered ol ol,
+.markdown-rendered ol ul {
+  margin-block-end: 0;
+}
+.markdown-rendered li + li {
+  margin-top: 0.25em;
+}
+.markdown-rendered strong {
+  font-weight: 600;
+}
+.markdown-rendered blockquote {
+  padding: 0 1em;
+  margin-inline: 0;
+}
+.markdown-rendered blockquote > :last-child {
+  margin-bottom: 0;
+}
+.markdown-rendered hr {
+  height: 0.25em;
+  margin: 24px 0;
+  border: 0;
+  background-color: var(--ink-solid-border);
+}
+.markdown-rendered code {
+  padding: 0.2em 0.4em;
+  font-size: 85%;
+  background-color: var(--ink-inline-code-bg);
+  border-radius: 6px;
+  color: var(--ink-text);
+}
+.markdown-rendered pre {
+  padding: 16px;
+  font-size: 85%;
+  line-height: 1.45;
+  background-color: var(--ink-codeblock-bg);
+  border: 1px solid var(--ink-codeblock-border);
+  border-radius: 6px;
+}
+.markdown-rendered pre code {
+  padding: 0;
+  font-size: 100%;
+  background: transparent;
+  border-radius: 0;
+}
+.markdown-rendered table {
+  border-collapse: collapse;
+}
+.markdown-rendered th,
+.markdown-rendered td {
+  padding: 6px 13px;
+  border: 1px solid var(--ink-solid-border);
+  background-color: transparent !important;
+}
+.markdown-rendered th {
+  font-weight: 600;
+}
+.markdown-rendered table tr {
+  background-color: var(--ink-table-head-bg);
+}
+.markdown-rendered table tbody tr:nth-child(odd) {
+  background-color: var(--ink-table-stripe-bg);
+}
+.markdown-rendered mark {
+  background-color: var(--ink-mark-bg);
+  color: inherit;
+  text-decoration: underline var(--ink-mark-underline);
+  text-underline-offset: 3px;
+  text-decoration-thickness: 3px;
+  text-decoration-skip-ink: none;
+}
+.markdown-rendered .external-link {
+  background-image: none;
+  padding-inline-end: 0;
+}
+.markdown-rendered ul > li > ul::before,
+.markdown-rendered ol > li > ol::before,
+.markdown-rendered ul > li > ol::before,
+.markdown-rendered ol > li > ul::before,
+.markdown-rendered .list-collapse-indicator ~ ul::before {
+  display: none;
+}
+.markdown-rendered {
+  --indentation-guide-width: 0px;
+}
+.markdown-rendered kbd {
+  padding: 4px 5px;
+  font-size: 11px;
+  line-height: 1;
+  color: var(--ink-text-muted);
+  background-color: var(--ink-kbd-bg);
+  border: 1px solid var(--ink-border);
+  border-radius: 6px;
+  box-shadow: inset 0 -1px 0 var(--ink-border);
+}
+.markdown-rendered .task-list-item-checkbox:checked + * {
+  color: var(--ink-text-muted);
+}
+.markdown-rendered a.tag {
+  vertical-align: 1px;
+}
+
+/* Properties: Inkdrop's compact meta row under the title */
+.metadata-container {
+  margin: 0 0 12px 0;
+  font-family: var(--ink-font-ui);
+}
+.metadata-container .metadata-properties-heading {
+  display: none;
+}
+.metadata-container .metadata-add-button {
+  color: var(--ink-text-light);
+  font-size: 13px;
+  padding: 2px 4px;
+  margin-top: 2px;
+}
+.metadata-property {
+  min-height: 26px;
+}
+.metadata-property-key {
+  color: var(--ink-text-light);
+}
+.metadata-container .multi-select-pill {
+  background-color: var(--ink-tag-bg);
+  border: 1px solid var(--ink-tag-border);
+  color: var(--ink-tag-text);
+  font-size: 11px;
+  font-weight: 600;
+  border-radius: 999px;
+  height: 18px;
+}
+.metadata-container .multi-select-pill .multi-select-pill-remove-button {
+  color: var(--ink-tag-text);
+}
+
+/* ───────────────────────── 9. Status bar ───────────────────────── */
+
+.status-bar {
+  background-color: var(--ink-editor-bg);
+  border: none;
+  border-top-left-radius: 8px;
+  box-shadow: none;
+  font-size: 11px;
+  color: var(--ink-text-light);
+  padding: 2px 8px;
+  gap: 2px;
+}
+.status-bar-item {
+  padding: 1px 5px;
+}
+
+/* ───────────────────────── 10. Right sidebar and other panes ───────────────────────── */
+
+.workspace-split.mod-right-split {
+  background-color: var(--ink-editor-bg);
+  border-left: 1px solid var(--ink-border);
+  --background-secondary: var(--ink-editor-bg);
+}
+.mod-right-split .workspace-tab-header-container {
+  background-color: var(--ink-editor-bg);
+  border-bottom: none;
+  height: var(--ink-header-height);
+}
+
+.workspace-ribbon {
+  border-right: 1px solid var(--ink-sidebar-border);
+}
+
+/* ───────────────────────── 11. Scrollbars ───────────────────────── */
+
+body.styled-scrollbars ::-webkit-scrollbar,
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+  background-color: transparent;
+}
+body.styled-scrollbars ::-webkit-scrollbar-thumb,
+::-webkit-scrollbar-thumb {
+  background-color: var(--ink-scrollbar-thumb);
+  border-radius: 3px;
+  border: none;
+  min-height: 40px;
+}
+body.styled-scrollbars ::-webkit-scrollbar-track,
+::-webkit-scrollbar-track {
+  background-color: transparent;
+}

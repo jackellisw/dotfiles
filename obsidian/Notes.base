@@ -1,0 +1,30 @@
+filters:
+  and:
+    - 'file.ext == "md"'
+formulas:
+  updated: 'if((now() - file.mtime).days < 30, file.mtime.relative(), file.mtime.format("YYYY-MM-DD"))'
+  active: 'if(file.path == this.file.path, html("<i class=\"ink-active\"></i>"), "")'
+views:
+  - type: list
+    name: Notebook
+    filters:
+      and:
+        - 'file.folder == this.file.folder'
+    sort:
+      - property: file.mtime
+        direction: DESC
+    order:
+      - file.name
+      - formula.updated
+      - file.tags
+      - formula.active
+  - type: list
+    name: All Notes
+    sort:
+      - property: file.mtime
+        direction: DESC
+    order:
+      - file.name
+      - formula.updated
+      - file.tags
+      - formula.active
